@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>지구형 생명체 키우기 프로젝트</title>
+<style>
+:root{
+  --bg:#090e0c;
+  --panel:#111916;
+  --line:#39483c;
+  --text:#dedecb;
+  --muted:#91a08d;
+  --pink:#ff48b8;
+  --accent:#a8bd91;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:"Gulim","Dotum","Malgun Gothic",sans-serif;
+  overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mono{font-family:"Gulim","Dotum",monospace}
+.gungsuh{font-family:"Gungsuh","Batang","Noto Serif KR",serif;letter-spacing:-0.5px}
+.pink{color:var(--pink);text-shadow:0 0 4px #ff48b8,0 0 12px #ff48b888}
+.hidden{display:none!important}
+
+/* 공통 레이아웃 */
+.wrap{max-width:850px;margin:0 auto;padding:0 20px;width:100%}
+.top{
+  padding:15px 20px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:11px;
+  color:#b6c6a6;
+  letter-spacing:1.5px;
+  gap:10px;
+}
+section{padding:26px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:17px;
+  margin:14px 0;
+  border-radius:6px;
+}
+.label{font-size:10px;letter-spacing:1.5px;color:#a9bd98}
+.big{font-size:32px;font-weight:bold}
+.btn-main{
+  background:#a8bd91;
+  color:#101810;
+  border:1px solid #d0dfb8;
+  padding:10px 15px;
+  font-size:12px;
+  font-weight:bold;
+  border-radius:4px;
+  transition:filter .15s;
+}
+.btn-main:hover{filter:brightness(1.08)}
+.btn-main:disabled{opacity:.45;cursor:not-allowed}
+.small{
+  font-size:11px;
+  color:#93a48e;
+  background:none;
+  border:0;
+  padding:6px 8px;
+  border-radius:4px;
+}
+.small:hover{color:#dedecb;background:rgba(168,189,145,0.1)}
+input{
+  background:#0c1410;
+  color:var(--text);
+  border:1px solid #536254;
+  padding:11px 12px;
+  min-width:0;
+  width:100%;
+  font-size:13px;
+  border-radius:4px;
+}
+input::placeholder{color:#7f8b7a}
+
+/* 히어로 영역 */
+.hero{
+  height:365px;
+  position:relative;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 70% 35%,#59635b,#202b29 42%,#080d0c 84%);
+  padding:36px 22px;
+}
+.planet{
+  position:absolute;
+  right:-24px;
+  top:24px;
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  background:radial-gradient(circle at 32% 27%,#c2bba0,#747d6b 30%,#35433c 65%,#131a19 90%);
+  box-shadow:0 0 35px #b2c5a644,inset -25px -20px 35px #000b;
+  z-index:1;
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.planet.absorb-flash{animation:planet-flash .75s ease-out}
+@keyframes planet-flash{
+  0%{transform:scale(1);box-shadow:0 0 35px #b2c5a644,inset -25px -20px 35px #000b}
+  35%{transform:scale(1.07);box-shadow:0 0 65px #ff48b8aa,0 0 90px #a8bd91cc,inset -18px -14px 24px #0007}
+  100%{transform:scale(1);box-shadow:0 0 35px #b2c5a644,inset -25px -20px 35px #000b}
+}
+.hero-copy{position:relative;z-index:5;padding:0;pointer-events:none}
+.hero h1{font-size:clamp(32px,7.5vw,54px);line-height:1.18;margin:24px 0 16px}
+.hero p{font-size:12px;line-height:1.85;color:#c9d0be;margin:0}
+
+/* UFO & 트랙터 빔 납치 */
+.ufo{
+  position:absolute;
+  width:104px;
+  height:19px;
+  border-radius:50%;
+  background:linear-gradient(#e0f5e9,#65a6a2 50%,#193d3e);
+  box-shadow:0 0 20px #70c3c7;
+  cursor:pointer;
+  z-index:3;
+  transition:transform .28s cubic-bezier(.16,1,.3,1),box-shadow .25s ease,filter .25s ease;
+}
+.ufo:before{
+  content:"";
+  position:absolute;
+  left:35px;
+  top:-11px;
+  width:34px;
+  height:14px;
+  border-radius:50%;
+  background:#b9e9dc;
+}
+.ufo:hover{
+  filter:brightness(1.16);
+  box-shadow:0 0 28px #8be8ec,0 0 12px rgba(255,72,184,0.35);
+  transform:translateY(-3px);
+}
+.ufo.small-ufo{transform:scale(.68)}
+.ufo.small-ufo:hover{transform:scale(.68) translateY(-4px)}
+/* 클릭 시 제목(z-index:5) 앞으로 나오되, 외계인(z-index:25) 뒤 유지 */
+.ufo.abducting{
+  z-index:12!important;
+  transform:scale(1.15);
+  filter:brightness(1.18);
+  box-shadow:0 0 36px #8be8ec,0 0 24px rgba(255,72,184,0.5);
+}
+.ufo.small-ufo.abducting{transform:scale(.92)}
+.ufo-beam{
+  position:absolute;
+  left:50%;
+  top:14px;
+  width:170px;
+  height:255px;
+  transform:translateX(-50%) scaleY(0);
+  transform-origin:top center;
+  background:linear-gradient(180deg,rgba(168,255,232,0.68) 0%,rgba(112,195,199,0.32) 55%,rgba(112,195,199,0) 100%);
+  clip-path:polygon(38% 0%,62% 0%,100% 100%,0% 100%);
+  pointer-events:none;
+  opacity:0;
+  filter:blur(1px);
+  z-index:-1;
+}
+.ufo.abducting .ufo-beam{animation:beam-shoot 2.15s ease-in-out forwards}
+@keyframes beam-shoot{
+  0%{opacity:0;transform:translateX(-50%) scaleY(0)}
+  12%{opacity:.95;transform:translateX(-50%) scaleY(1)}
+  82%{opacity:.9;transform:translateX(-50%) scaleY(1)}
+  100%{opacity:0;transform:translateX(-50%) scaleY(.12)}
+}
+.abduct-target{
+  position:absolute;
+  left:50%;
+  top:172px;
+  width:68px;
+  height:68px;
+  transform:translate(-50%,0) scale(1);
+  pointer-events:none;
+  opacity:0;
+  z-index:-1;
+  filter:drop-shadow(0 0 10px rgba(185,255,238,0.85));
+}
+.ufo.abducting .abduct-target.cat-target{animation:abduct-cat 2.1s cubic-bezier(.35,.05,.45,1) forwards}
+.ufo.abducting .abduct-target.human-target{animation:abduct-human 2.1s cubic-bezier(.35,.05,.45,1) forwards}
+@keyframes abduct-cat{
+  0%{opacity:0;transform:translate(-50%,22px) scale(.92) rotate(-5deg)}
+  14%{opacity:1;transform:translate(-50%,4px) scale(1.06) rotate(6deg)}
+  38%{opacity:1;transform:translate(-50%,-46px) scale(.98) rotate(-8deg)}
+  64%{opacity:1;transform:translate(-50%,-102px) scale(.78) rotate(10deg)}
+  86%{opacity:.95;transform:translate(-50%,-148px) scale(.44) rotate(-14deg)}
+  100%{opacity:0;transform:translate(-50%,-176px) scale(.08) rotate(22deg)}
+}
+@keyframes abduct-human{
+  0%{opacity:0;transform:translate(-50%,26px) scale(1.04) rotate(0deg)}
+  14%{opacity:1;transform:translate(-50%,4px) scale(1.12) rotate(-8deg)}
+  38%{opacity:1;transform:translate(-50%,-46px) scale(1.02) rotate(10deg)}
+  64%{opacity:1;transform:translate(-50%,-100px) scale(.82) rotate(-12deg)}
+  86%{opacity:.95;transform:translate(-50%,-148px) scale(.46) rotate(14deg)}
+  100%{opacity:0;transform:translate(-50%,-176px) scale(.1) rotate(-16deg)}
+}
+
+/* 상단 외계인 3명 (UFO 납치 연출보다 항상 앞: z-index:25) */
+.alien{position:absolute;bottom:0;width:85px;height:190px;z-index:25;cursor:pointer;transition:filter .15s}
+.alien .head{
+  position:absolute;left:10px;top:0;width:67px;height:86px;border-radius:48%;
+  background:radial-gradient(ellipse at 32% 25%,#c0b18a,#777d68 42%,#293b38);
+  box-shadow:inset -12px -8px 14px #0009;
+  transition:filter .15s;
+}
+.alien .cheek{
+  position:absolute;top:57px;width:13px;height:8px;border-radius:50%;
+  background:#ff6fa8;opacity:0;filter:blur(2px);transition:opacity .15s;
+}
+.alien .cheek.left{left:8px}
+.alien .cheek.right{right:8px}
+.alien.blush{animation:alien-shiver .12s linear 0s 7}
+.alien.blush .head{filter:saturate(1.3) sepia(.15)}
+.alien.blush .cheek{opacity:.95}
+@keyframes alien-shiver{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-3px) rotate(-2deg)}
+  75%{transform:translateX(3px) rotate(2deg)}
+}
+.eye{
+  position:absolute;top:34px;width:21px;height:30px;border-radius:50%;
+  background:radial-gradient(ellipse at 35% 30%,#89998b,#080e10);
+}
+.eye:first-child{left:9px}
+.eye:nth-child(2){right:9px}
+.bodyalien{
+  position:absolute;top:85px;left:19px;width:48px;height:105px;
+  background:linear-gradient(90deg,#293a35,#92937b,#293a35);
+  clip-path:polygon(28% 0,72% 0,100% 100%,0 100%);
+}
+
+/* 체크리스트(지구정복일지) */
+.mode-badge{
+  font-size:10px;padding:3px 8px;border-radius:999px;
+  border:1px solid #495d4a;color:#b8cab0;background:#0e1712;
+}
+.mode-badge.admin{border-color:#ff48b8aa;color:#ff86ce;background:#26101e}
+.search-row{margin:12px 0 6px}
+.task{
+  display:flex;align-items:center;gap:11px;padding:12px 4px;
+  border-bottom:1px dashed #465248;font-size:13px;
+}
+.task.done .taskname{text-decoration:line-through;opacity:.45}
+.check{
+  width:24px;height:24px;border:1px solid #a5b19b;background:transparent;
+  color:var(--pink);flex:none;border-radius:4px;font-weight:bold;
+  display:grid;place-items:center;padding:0;
+}
+.check.readonly{opacity:.65;cursor:default}
+
+/* 3D 스타일 식물 성장 박스 */
+.plantbox{
+  position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 55%,#344936,#19291f 55%,#0b1410);
+  border:1px solid #435440;height:410px;border-radius:6px;
+}
+.plant{position:absolute;bottom:30px;left:50%;width:220px;transform:translateX(-50%)}
+.stem{
+  position:absolute;bottom:0;left:50%;width:13px;transform:translateX(-50%);
+  background:linear-gradient(90deg,#1e4127,#b3c87a 35%,#5f8248 65%,#213e29);
+  border-radius:48%;box-shadow:5px 0 10px #0008;transition:height .6s;height:85px;
+}
+.leaf{
+  position:absolute;width:65px;height:33px;border-radius:100% 0 100% 0;
+  background:radial-gradient(ellipse at 30% 25%,#c3d98b,#739a53 45%,#294c31 90%);
+  box-shadow:inset -5px -5px 9px #122518,3px 6px 8px #0008;
+}
+.pod{
+  position:absolute;width:42px;height:58px;border-radius:55% 45% 52% 48%;
+  background:radial-gradient(ellipse at 30% 20%,#e1e7ae,#9bbd68 40%,#405b30 85%);
+  box-shadow:inset -8px -10px 13px #172818,5px 8px 14px #0009;
+}
+.soil-bar{
+  position:absolute;bottom:0;height:30px;
+  background:linear-gradient(#566044,#242c20);
+  border-top:2px solid #85936a;width:100%;
+}
+
+/* 식물 관찰 일지 (콤팩트 흰 종이 표 양식) */
+.worksheet{
+  max-width:500px;margin:14px auto;background:#fafaf7;color:#1d221e;
+  padding:20px 18px;border:1px solid #cfcfc7;
+  box-shadow:0 10px 28px rgba(0,0,0,0.45);border-radius:3px;
+}
+.ws-title{text-align:center;font-size:22px;font-weight:bold;margin:2px 0 14px;color:#181d18;letter-spacing:2px}
+.ws-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:12px}
+.ws-table td{border:1px solid #7f847c;padding:6px 8px;line-height:1.45}
+.ws-lbl{background:#eeefe9;font-weight:bold;width:82px;text-align:center;color:#2c332d;white-space:nowrap}
+.ws-box{border:1px solid #7f847c;margin-bottom:12px}
+.ws-box-head{
+  background:#eeefe9;border-bottom:1px solid #7f847c;padding:5px 8px;
+  font-size:11px;font-weight:bold;text-align:center;color:#2c332d;
+}
+.ws-photo-body{padding:12px;display:flex;justify-content:center;align-items:center;gap:14px;background:#ffffff}
+.ws-mini-plantbox{
+  position:relative;overflow:hidden;width:168px;height:156px;
+  background:radial-gradient(ellipse at 50% 55%,#344936,#19291f 58%,#0b1410);
+  border:1px solid #59694d;border-radius:3px;flex:none;
+}
+.ws-mini-plant{position:absolute;bottom:14px;left:50%;width:120px;transform:translateX(-50%) scale(.42);transform-origin:bottom center}
+.ws-photo-meta{font-size:11px;line-height:1.85;color:#2c332d}
+.ws-notes{
+  padding:8px 10px;
+  background:repeating-linear-gradient(to bottom,#ffffff 0px,#ffffff 25px,#d6d8d0 26px);
+  min-height:104px;font-size:11.5px;line-height:26px;color:#252a25;
+}
+
+/* 아카이브 */
+.archive{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.archive-card{background:#101a14;border:1px solid #607052;padding:10px;border-radius:4px}
+.archive-card img{width:100%;aspect-ratio:3/4;object-fit:cover;border:1px solid #59694d;cursor:pointer;display:block;border-radius:2px}
+.pagebar{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0}
+.pagebar button{background:#17221a;border:1px solid #68785d;color:#d8dfce;padding:7px 13px;border-radius:4px;font-size:12px}
+.pagebar button:disabled{opacity:.3;cursor:default}
+
+/* 관련 부처 */
+.dept-link{
+  display:block;color:inherit;text-decoration:none;padding:15px 0;
+  border-bottom:1px solid #39483c;transition:color .15s,padding-left .15s;
+}
+.dept-link:last-child{border-bottom:0}
+.dept-link:hover{color:#ff8cd0;padding-left:4px}
+.dept-link b{font-size:14px;display:block}
+
+/* 하단 응원단 (공룡 일동 + 외계인 깃발 + 치즈고양이 1마리 & 옆 깃발) */
+.cheer-section{display:flex;flex-direction:column;align-items:center;padding:34px 0 18px}
+.cheer-squad{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;max-width:790px;flex-wrap:nowrap}
+.cheer-trigger,.squad-member{
+  background:none;border:0;padding:0;display:block;cursor:pointer;
+  transition:transform .2s ease,filter .2s ease;
+}
+.cheer-trigger{width:min(52%,380px);flex:1 1 50%}
+.squad-member.trex-btn{width:min(24%,185px);flex:0 1 24%}
+.squad-member.cats-btn{width:min(26%,200px);flex:0 1 26%}
+.cheer-trigger:hover,.squad-member:hover{filter:brightness(1.08);transform:translateY(-3px)}
+.cheer-svg{width:100%;height:auto;display:block;overflow:visible}
+.flag-group{transform-origin:210px 268px}
+.alien-figure{transform-origin:210px 362px}
+.blush-cheek{opacity:0;transition:opacity .2s ease}
+.is-blushing .blush-cheek{opacity:0.94}
+.cheer-trigger.waving .flag-group{animation:flag-wave 1.7s ease-in-out}
+.cheer-trigger.waving .alien-figure{animation:alien-bounce 1.7s ease-in-out}
+@keyframes flag-wave{
+  0%,100%{transform:rotate(0deg)}
+  15%{transform:rotate(-5.5deg)}
+  32%{transform:rotate(5.5deg)}
+  50%{transform:rotate(-4deg)}
+  68%{transform:rotate(3.5deg)}
+  85%{transform:rotate(-1.8deg)}
+}
+@keyframes alien-bounce{
+  0%,100%{transform:translateY(0)}
+  22%{transform:translateY(-6px)}
+  46%{transform:translateY(0)}
+  70%{transform:translateY(-4px)}
+}
+.trex-btn.cheering .trex-body{animation:trex-hop 1.45s ease-in-out;transform-origin:110px 210px}
+@keyframes trex-hop{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  20%{transform:translateY(-10px) rotate(-4deg)}
+  42%{transform:translateY(0) rotate(3deg)}
+  64%{transform:translateY(-7px) rotate(-3deg)}
+}
+.cats-btn.cheering .cat-group-item{animation:cat-wiggle 1.4s ease-in-out;transform-origin:132px 195px}
+@keyframes cat-wiggle{
+  0%,100%{transform:translateY(0) scale(1)}
+  22%{transform:translateY(-8px) scale(1.04) rotate(-3deg)}
+  46%{transform:translateY(0) scale(.98) rotate(3deg)}
+  70%{transform:translateY(-5px) scale(1.03) rotate(-2deg)}
+}
+
+/* 축하 오버레이 & 빛 입자 */
+.energy-orb{
+  position:fixed;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle,#ffffff 0%,#ff48b8 45%,#a8bd91 100%);
+  box-shadow:0 0 14px #ff48b8,0 0 24px #a8bd91;
+  pointer-events:none;z-index:9998;
+}
+#celebrateOverlay{position:fixed;inset:0;pointer-events:none;z-index:9990;overflow:hidden}
+.pop-alien{position:absolute;width:62px;height:82px;opacity:0;animation:pop-celebrate 1.7s ease-out forwards}
+@keyframes pop-celebrate{
+  0%{opacity:0;transform:scale(.2) rotate(-18deg) translateY(30px)}
+  18%{opacity:1;transform:scale(1.1) rotate(8deg) translateY(0)}
+  45%{opacity:1;transform:scale(1) rotate(-6deg) translateY(-10px)}
+  78%{opacity:1;transform:scale(1.05) rotate(6deg) translateY(-4px)}
+  100%{opacity:0;transform:scale(.3) rotate(16deg) translateY(-28px)}
+}
+#congratsText{
+  position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:9995;
+  font-family:"Gungsuh","Batang",serif;font-size:clamp(42px,10vw,86px);font-weight:bold;
+  color:#ff48b8;text-shadow:0 0 12px #ff48b8,0 0 32px rgba(255,72,184,0.8),0 4px 18px #000;
+  opacity:0;transform:scale(.6);
+}
+#congratsText.show{animation:congrats-pop 1.8s ease-out forwards}
+@keyframes congrats-pop{
+  0%{opacity:0;transform:scale(.55)}
+  16%{opacity:1;transform:scale(1.06)}
+  32%{opacity:1;transform:scale(1)}
+  82%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.15)}
+}
+
+/* 커스텀 토스트 & 모달 */
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:#152019;border:1px solid #ff48b8aa;color:#eef2e6;padding:10px 18px;
+  border-radius:999px;font-size:12px;z-index:10000;opacity:0;pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;box-shadow:0 6px 20px rgba(0,0,0,.55);
+  max-width:90vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{position:fixed;inset:0;background:#050907ed;z-index:1000;display:grid;place-items:center;padding:20px}
+.modalbox{width:min(100%,380px);background:#111916;border:1px solid #52634d;padding:22px;border-radius:6px}
+footer{text-align:center;padding:22px 0 40px;color:#788877;font-size:10px;line-height:1.8}
+
+/* 모바일 반응형 */
+@media(max-width:600px){
+  .wrap{padding:0 14px}
+  .top{font-size:10px;padding:12px 14px}
+  .hero{height:330px;padding:26px 14px}
+  .planet{width:170px;height:170px;right:-35px;top:30px}
+  .alien:nth-of-type(3){display:none}
+  .archive{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ws-photo-body{flex-direction:column;gap:10px}
+  .ws-mini-plantbox{width:100%;max-width:210px}
+  .cheer-squad{flex-wrap:nowrap;align-items:flex-end;justify-content:center;gap:4px;width:100%;max-width:100%}
+  .cheer-trigger{flex:1.45 1 0;min-width:0;max-width:46%;width:auto}
+  .squad-member.trex-btn{flex:1 1 0;min-width:0;max-width:27%;width:auto}
+  .squad-member.cats-btn{flex:1 1 0;min-width:0;max-width:27%;width:auto}
+  .cheer-svg{width:100%;height:auto;display:block}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <span>지구 농업 연구부</span>
+  <span>공식 관리 문서 제 007호</span>
+</header>
+
+<div class="hero">
+  <div class="planet" id="heroPlanet"></div>
+
+  <!-- 큰 UFO: 3D 치즈고양이(식빵자세) 납치 -->
+  <div class="ufo" id="ufoCat" role="button" tabindex="0" aria-label="치즈고양이 납치 UFO" style="top:24%;left:34%">
+    <div class="ufo-beam"></div>
+    <div class="abduct-target cat-target">
+      <svg viewBox="0 0 80 64" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="cheeseLoaf" cx="35%" cy="28%" r="72%">
+            <stop offset="0%" stop-color="#ffd58f"/>
+            <stop offset="48%" stop-color="#f09a38"/>
+            <stop offset="100%" stop-color="#b85b14"/>
+          </radialGradient>
+          <radialGradient id="cheeseHead" cx="36%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ffe1a8"/>
+            <stop offset="55%" stop-color="#f2a241"/>
+            <stop offset="100%" stop-color="#b85e18"/>
+          </radialGradient>
+          <radialGradient id="bellyCream" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#fffdf5"/>
+            <stop offset="100%" stop-color="#edd9b8"/>
+          </radialGradient>
+        </defs>
+        <path d="M62 46 Q74 44 72 34 Q70 28 63 32" fill="none" stroke="#d97b24" stroke-width="5.5" stroke-linecap="round"/>
+        <rect x="14" y="23" width="52" height="29" rx="14.5" fill="url(#cheeseLoaf)"/>
+        <path d="M36 24 Q40 31 37 36" stroke="#b85a0e" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.72"/>
+        <path d="M46 25 Q50 32 47 37" stroke="#b85a0e" stroke-width="2.8" stroke-linecap="round" fill="none" opacity="0.68"/>
+        <path d="M55 27 Q58 33 56 37" stroke="#b85a0e" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.65"/>
+        <ellipse cx="22" cy="50" rx="6.5" ry="3.8" fill="url(#bellyCream)"/>
+        <ellipse cx="34" cy="50" rx="6.5" ry="3.8" fill="url(#bellyCream)"/>
+        <path d="M12 25 L10 9 L23 18 Z" fill="url(#cheeseHead)"/>
+        <path d="M29 18 L40 9 L38 25 Z" fill="url(#cheeseHead)"/>
+        <ellipse cx="25" cy="29" rx="15" ry="13" fill="url(#cheeseHead)"/>
+        <ellipse cx="25" cy="33" rx="8" ry="5.5" fill="url(#bellyCream)"/>
+        <circle cx="19.5" cy="27.5" r="2.2" fill="#1d1814"/>
+        <circle cx="30.5" cy="27.5" r="2.2" fill="#1d1814"/>
+        <circle cx="18.8" cy="26.7" r="0.8" fill="#fff"/>
+        <circle cx="29.8" cy="26.7" r="0.8" fill="#fff"/>
+        <polygon points="25,31.2 22.8,29.2 27.2,29.2" fill="#e57890"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 작은 UFO: 3D 남성 인간 납치 -->
+  <div class="ufo small-ufo" id="ufoHuman" role="button" tabindex="0" aria-label="남성 인간 납치 UFO" style="top:43%;left:6%">
+    <div class="ufo-beam"></div>
+    <div class="abduct-target human-target">
+      <svg viewBox="0 0 64 76" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="manHead" cx="38%" cy="32%" r="65%">
+            <stop offset="0%" stop-color="#ffe4c9"/>
+            <stop offset="65%" stop-color="#eab892"/>
+            <stop offset="100%" stop-color="#b57d56"/>
+          </radialGradient>
+          <linearGradient id="manShirt" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#7aa2d9"/>
+            <stop offset="55%" stop-color="#3f659c"/>
+            <stop offset="100%" stop-color="#21385c"/>
+          </linearGradient>
+          <linearGradient id="manPants" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#5c6b78"/>
+            <stop offset="100%" stop-color="#263038"/>
+          </linearGradient>
+        </defs>
+        <rect x="23" y="45" width="7.5" height="22" rx="3.8" fill="url(#manPants)" transform="rotate(8 26 46)"/>
+        <rect x="33.5" y="45" width="7.5" height="22" rx="3.8" fill="url(#manPants)" transform="rotate(-10 37 46)"/>
+        <rect x="8" y="16" width="7" height="20" rx="3.5" fill="url(#manShirt)" transform="rotate(-38 14 26)"/>
+        <rect x="49" y="16" width="7" height="20" rx="3.5" fill="url(#manShirt)" transform="rotate(38 50 26)"/>
+        <circle cx="9" cy="18" r="3.4" fill="url(#manHead)"/>
+        <circle cx="55" cy="18" r="3.4" fill="url(#manHead)"/>
+        <rect x="21" y="25" width="22" height="24" rx="7" fill="url(#manShirt)"/>
+        <ellipse cx="29" cy="31" rx="5" ry="2.2" fill="#fff" opacity="0.22"/>
+        <circle cx="32" cy="14.5" r="10.5" fill="url(#manHead)"/>
+        <path d="M21.5 13 Q23 3.5 32 3.5 Q41 3.5 42.5 13 Q37 9.5 32 10 Q27 9.5 21.5 13 Z" fill="#2c2520"/>
+        <circle cx="28.5" cy="14.5" r="1.4" fill="#1e1a18"/>
+        <circle cx="35.5" cy="14.5" r="1.4" fill="#1e1a18"/>
+        <ellipse cx="32" cy="19.2" rx="2.4" ry="1.8" fill="#8f3d3d"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 외계인 3명 (UFO 납치 연출 시에도 절대 가려지지 않도록 z-index:25) -->
+  <div class="alien" style="left:8%;transform:scale(.82);transform-origin:bottom"><div class="head"><i class="eye"></i><i class="eye"></i><i class="cheek left"></i><i class="cheek right"></i></div><div class="bodyalien"></div></div>
+  <div class="alien" style="left:61%;transform:scale(1.15);transform-origin:bottom"><div class="head"><i class="eye"></i><i class="eye"></i><i class="cheek left"></i><i class="cheek right"></i></div><div class="bodyalien"></div></div>
+  <div class="alien" style="right:0;transform:scale(.8);transform-origin:bottom"><div class="head"><i class="eye"></i><i class="eye"></i><i class="cheek left"></i><i class="cheek right"></i></div><div class="bodyalien"></div></div>
+
+  <div class="wrap hero-copy">
+    <div class="mono" style="font-size:10px;letter-spacing:2px;color:#c7d3bd">지구 농업 연구부 제 1 재배소</div>
+    <h1 class="gungsuh pink">지구형 생명체<br>키우기 프로젝트</h1>
+    <p>공식적 명칭 : 콩 (관리 번호 : BEAN-001)<br>지구 농업 연구부 제 1 재배소</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <!-- (1) 지구정복일지 -->
+  <section>
+    <div class="row" style="align-items:flex-end">
+      <div>
+        <div class="label">공식 과업 / 지구 파견 활동</div>
+        <h2 class="gungsuh" style="font-size:28px;margin:8px 0 0">지구정복일지</h2>
+      </div>
+      <span id="modeBadge" class="mode-badge">열람 전용</span>
+    </div>
+    <div class="panel">
+      <div class="row">
+        <span style="font-size:13px">정복 활동 목록</span>
+        <span id="taskcount" class="label">0 / 0</span>
+      </div>
+      <div class="search-row">
+        <input id="searchtask" type="search" placeholder="과업 검색...">
+      </div>
+      <div id="tasks"></div>
+      <div id="empty" style="text-align:center;color:#859184;font-size:12px;padding:22px 0">기록된 활동 없음.</div>
+      <div class="row" style="justify-content:flex-end;margin-top:8px">
+        <button id="addtoggle" class="small">＋ 새 계획 기록</button>
+      </div>
+      <form id="addform" class="hidden" style="display:flex;gap:8px;margin-top:10px">
+        <input id="newtask" placeholder="새로운 지구 정복 계획 입력">
+        <button class="btn-main" type="submit">기록</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- (2) 개체 성장 상태 -->
+  <section>
+    <div class="label">생체 표본 / 실시간 관찰</div>
+    <h2 class="gungsuh" style="font-size:25px;margin:8px 0 0">개체 성장 상태</h2>
+    <div class="plantbox" style="margin-top:14px">
+      <div class="label" style="position:absolute;top:13px;left:13px;z-index:2">표본 촬영 / 정면</div>
+      <div id="gardenheight" class="pink mono" style="position:absolute;top:13px;right:13px;z-index:2;font-size:12px">0.0m</div>
+      <div class="plant"><div id="stem" class="stem"><div id="leaves"></div><div id="pods"></div></div></div>
+      <div class="soil-bar"></div>
+      <div class="mono" style="position:absolute;bottom:8px;text-align:center;width:100%;font-size:9px;color:#d6decb">지구 토양 / 개체 BEAN-001</div>
+    </div>
+    <p class="label" style="line-height:1.8;margin-top:10px">측정 단위 : 미터 / 완료 과업 1건당 0.1m 생장 반영</p>
+  </section>
+
+  <!-- (3) 식물 관찰 일지 (콤팩트 흰 종이 표 양식) -->
+  <section>
+    <div class="label">공식 관찰 기록 / 표본 양식</div>
+    <div class="worksheet">
+      <div class="ws-title gungsuh">식물 관찰 일지</div>
+      <table class="ws-table">
+        <tr>
+          <td colspan="4" style="text-align:center;font-size:11px;background:#f7f7f2">
+            지구 농업 연구부 제 1 재배소　/　담당자 : <b>박이빈 (위장명)</b>
+          </td>
+        </tr>
+        <tr>
+          <td class="ws-lbl">식물 이름</td>
+          <td colspan="3">콩 (관리 번호 : BEAN-001)</td>
+        </tr>
+        <tr>
+          <td class="ws-lbl">관찰 일자</td>
+          <td id="wsDate"></td>
+          <td class="ws-lbl">관찰 장소</td>
+          <td>지구 / 공식 관리 구역</td>
+        </tr>
+        <tr>
+          <td class="ws-lbl">관찰 도구</td>
+          <td colspan="3">생체 스캐너 및 육안</td>
+        </tr>
+      </table>
+
+      <div class="ws-box">
+        <div class="ws-box-head">식물 사진</div>
+        <div class="ws-photo-body">
+          <div class="ws-mini-plantbox">
+            <div class="ws-mini-plant">
+              <div id="miniStem" class="stem"><div id="miniLeaves"></div><div id="miniPods"></div></div>
+            </div>
+            <div class="soil-bar" style="height:14px"></div>
+          </div>
+          <div class="ws-photo-meta">
+            <div>· 상태 : <b id="wsStage">발아 전</b></div>
+            <div>· 측정 높이 : <b id="wsHeight">0.0m</b></div>
+            <div>· 완료 과업 : <b id="wsDone">0 / 0</b></div>
+            <div>· 진행률 : <b id="wsPct">0%</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-box" style="margin-bottom:0">
+        <div class="ws-box-head">관찰한 내용 및 느낀 점</div>
+        <div id="wsNotes" class="ws-notes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- (4) 관찰 일지 발행 & ARCHIVE -->
+  <section>
+    <div class="label">기록 보관실</div>
+    <h2 class="gungsuh" style="font-size:25px;margin:8px 0">관찰 일지 발행</h2>
+    <p style="font-size:12px;color:#9da898;line-height:1.8;margin:0 0 12px">현재 콩의 모습과 성장 수치, 완료한 활동을 흰 종이 연구 보고서 이미지(PNG)로 발행하고 즉시 저장합니다.</p>
+    <button id="capture" class="btn-main" style="width:100%">▣ 관찰 일지 발행하기</button>
+    <div id="latest" class="hidden panel">
+      <img id="latestimg" alt="최근 발행 관찰 일지" style="width:100%;display:block;border-radius:3px">
+      <button id="downloadlatest" class="btn-main" style="width:100%;margin-top:10px">이미지 저장하기 ↓</button>
+    </div>
+
+    <div style="margin-top:26px">
+      <div class="label">ARCHIVE / 과거 관찰 기록</div>
+      <div id="archive" class="archive" style="margin-top:14px"></div>
+      <div class="pagebar">
+        <button id="prevpage">← 이전</button>
+        <span id="pageinfo" class="label">1 / 1</span>
+        <button id="nextpage">다음 →</button>
+      </div>
+      <p id="noarchive" style="text-align:center;color:#859184;font-size:12px;padding:18px 0">아직 발행된 기록이 없습니다.</p>
+    </div>
+  </section>
+
+  <!-- (5) 관련 부처 / 지구 연락망 -->
+  <section class="panel">
+    <div class="label" style="margin-bottom:6px">관련 부처 / 지구 연락망</div>
+    <a class="dept-link" href="https://blog.naver.com/lagjyo" target="_blank" rel="noopener noreferrer">
+      <b>물품 보급 전담국</b>
+      <div class="label" style="margin-top:5px">포켓키링룸 / 인간계 소품 조달 및 보급망 ↗</div>
+    </a>
+    <a class="dept-link" href="https://www.instagram.com/hoeppybean/" target="_blank" rel="noopener noreferrer">
+      <b>시각 자료 관리국</b>
+      <div class="label" style="margin-top:5px">회피빈 / 현장 기록 및 시각 자료 보관 ↗</div>
+    </a>
+    <a class="dept-link" href="https://www.instagram.com/dlqls01/" target="_blank" rel="noopener noreferrer">
+      <b>인간 위장 훈련부</b>
+      <div class="label" style="margin-top:5px">잠입 요원 활동 / 인간인 척하기 비밀 훈련 ↗</div>
+    </a>
+    <a class="dept-link" href="https://baobab652.github.io/-pattern-book/" target="_blank" rel="noopener noreferrer">
+      <b>인간 흥미 기록소</b>
+      <div class="label" style="margin-top:5px">표본의 기호·패턴·흥미 데이터 수집 ↗</div>
+    </a>
+  </section>
+
+  <!-- (6) 하단 응원단 (공룡 일동 정면 + 깃발 든 외계인 + 치즈고양이 1마리 & 옆 깃발) -->
+  <div class="cheer-section">
+    <div class="cheer-squad">
+      <button type="button" id="trexBtn" class="squad-member trex-btn" aria-label="공룡일동은 당신의 지구정복을 응원합니다.">
+        <svg class="cheer-svg" viewBox="0 0 220 255" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="trexSkin" cx="42%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#c6e38f"/>
+              <stop offset="52%" stop-color="#6fa14f"/>
+              <stop offset="100%" stop-color="#355926"/>
+            </radialGradient>
+            <radialGradient id="trexBelly" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#f3f5d0"/>
+              <stop offset="100%" stop-color="#c2c98d"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="110" cy="242" rx="52" ry="7" fill="#000" opacity="0.4"/>
+          <g class="trex-body">
+            <!-- 깃발대를 오른쪽 가장자리로 이동하고, 깃발을 위로 높여 머리와 여유 공간 확보 -->
+            <line x1="196" y1="14" x2="196" y2="178" stroke="#dcd9cf" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="196" cy="12" r="4" fill="#ebe8df"/>
+            <path d="M18 16 Q107 26 196 16 L192 82 Q107 90 22 82 Z" fill="#fcfbf7" stroke="#c7c2b4" stroke-width="1.8"/>
+            <text x="107" y="44" text-anchor="middle" fill="#171d18" font-family="'Gungsuh','Batang',serif" font-weight="700" font-size="13">공룡일동은 당신의</text>
+            <text x="107" y="66" text-anchor="middle" fill="#171d18" font-family="'Gungsuh','Batang',serif" font-weight="700" font-size="13">지구정복을 응원합니다.</text>
+            <g transform="translate(0, 30)">
+              <rect x="78" y="176" width="20" height="34" rx="8" fill="#467032"/>
+              <rect x="122" y="176" width="20" height="34" rx="8" fill="url(#trexSkin)"/>
+              <ellipse cx="110" cy="158" rx="40" ry="34" fill="url(#trexSkin)"/>
+              <ellipse cx="110" cy="162" rx="23" ry="22" fill="url(#trexBelly)"/>
+              <path d="M74 150 Q62 152 62 162" stroke="#53823b" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="M144 150 Q168 148 194 146" stroke="#53823b" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <rect x="68" y="96" width="84" height="48" rx="22" fill="url(#trexSkin)"/>
+              <ellipse cx="110" cy="108" rx="26" ry="7" fill="#fff" opacity="0.18"/>
+              <circle cx="92" cy="116" r="5" fill="#141a12"/>
+              <circle cx="128" cy="116" r="5" fill="#141a12"/>
+              <circle cx="90.5" cy="114.2" r="1.8" fill="#fff"/>
+              <circle cx="126.5" cy="114.2" r="1.8" fill="#fff"/>
+              <circle cx="104" cy="126" r="1.6" fill="#2c4420"/>
+              <circle cx="116" cy="126" r="1.6" fill="#2c4420"/>
+              <path d="M92 134 Q110 140 128 134" fill="none" stroke="#28401e" stroke-width="2" stroke-linecap="round"/>
+              <polygon points="98,136 101,142 104,137" fill="#fff"/>
+              <polygon points="116,137 119,142 122,136" fill="#fff"/>
+              <ellipse class="blush-cheek" cx="79" cy="127" rx="7.5" ry="4.2" fill="#ff5ca8"/>
+              <ellipse class="blush-cheek" cx="141" cy="127" rx="7.5" ry="4.2" fill="#ff5ca8"/>
+            </g>
+          </g>
+        </svg>
+      </button>
+
+      <button type="button" id="cheerBtn" class="cheer-trigger" aria-label="외계인 일동은 당신의 지구정복을 응원합니다.">
+        <svg class="cheer-svg" viewBox="0 0 420 390" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="alienSkin" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#c8cbc3"/>
+              <stop offset="55%" stop-color="#8b9188"/>
+              <stop offset="100%" stop-color="#4c524b"/>
+            </radialGradient>
+            <linearGradient id="bannerPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fcfbf7"/>
+              <stop offset="100%" stop-color="#e5e3d9"/>
+            </linearGradient>
+            <radialGradient id="eyeGrad" cx="35%" cy="30%" r="65%">
+              <stop offset="0%" stop-color="#4b554e"/>
+              <stop offset="45%" stop-color="#111613"/>
+              <stop offset="100%" stop-color="#050807"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="210" cy="368" rx="62" ry="8" fill="#000" opacity="0.45"/>
+          <g class="flag-group">
+            <line x1="76" y1="16" x2="112" y2="274" stroke="#dcd9cf" stroke-width="5" stroke-linecap="round"/>
+            <line x1="344" y1="16" x2="308" y2="274" stroke="#dcd9cf" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="75" cy="14" r="5" fill="#ebe8df"/>
+            <circle cx="345" cy="14" r="5" fill="#ebe8df"/>
+            <path d="M78 24 Q210 38 342 24 L334 126 Q210 138 86 126 Z" fill="url(#bannerPaper)" stroke="#c7c2b4" stroke-width="2"/>
+            <text x="210" y="70" text-anchor="middle" fill="#171d18" font-family="'Gungsuh','Batang',serif" font-weight="700" font-size="18">외계인 일동은 당신의</text>
+            <text x="210" y="100" text-anchor="middle" fill="#171d18" font-family="'Gungsuh','Batang',serif" font-weight="700" font-size="18">지구정복을 응원합니다.</text>
+          </g>
+          <g class="alien-figure">
+            <path d="M192 312 L185 360 Q183 366 177 366 L195 366 Q199 366 200 358 L205 314 Z" fill="url(#alienSkin)"/>
+            <path d="M228 312 L235 360 Q237 366 243 366 L225 366 Q221 366 220 358 L215 314 Z" fill="url(#alienSkin)"/>
+            <path d="M188 258 Q145 268 112 270" fill="none" stroke="#8f958c" stroke-width="11" stroke-linecap="round"/>
+            <path d="M232 258 Q275 268 308 270" fill="none" stroke="#8f958c" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="110" cy="270" r="7.5" fill="url(#alienSkin)"/>
+            <circle cx="310" cy="270" r="7.5" fill="url(#alienSkin)"/>
+            <path d="M188 250 Q210 246 232 250 Q240 284 228 318 Q210 326 192 318 Q180 284 188 250 Z" fill="url(#alienSkin)"/>
+            <rect x="202" y="238" width="16" height="16" rx="6" fill="#7c8279"/>
+            <path d="M174 204 Q174 168 210 168 Q246 168 246 204 Q246 238 210 244 Q174 238 174 204 Z" fill="url(#alienSkin)" transform="translate(0,18)"/>
+            <ellipse cx="195" cy="224" rx="11" ry="13" transform="rotate(-14 195 224)" fill="url(#eyeGrad)"/>
+            <ellipse cx="225" cy="224" rx="11" ry="13" transform="rotate(14 225 224)" fill="url(#eyeGrad)"/>
+            <circle cx="192" cy="219" r="2.5" fill="#ffffff" opacity="0.72"/>
+            <circle cx="222" cy="219" r="2.5" fill="#ffffff" opacity="0.72"/>
+            <ellipse class="blush-cheek" cx="184" cy="240" rx="8" ry="4.5" fill="#ff5ca8"/>
+            <ellipse class="blush-cheek" cx="236" cy="240" rx="8" ry="4.5" fill="#ff5ca8"/>
+            <path d="M204 244 Q210 246 216 244" fill="none" stroke="#2c332d" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </button>
+
+      <button type="button" id="catsBtn" class="squad-member cats-btn" aria-label="고양이 일동이 지구정복을 할겁니다.">
+        <svg class="cheer-svg" viewBox="0 0 220 215" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="110" cy="200" rx="76" ry="8" fill="#000" opacity="0.4"/>
+          <line x1="28" y1="22" x2="28" y2="200" stroke="#dcd9cf" stroke-width="4.2" stroke-linecap="round"/>
+          <circle cx="28" cy="20" r="4.2" fill="#ebe8df"/>
+          <path d="M30 28 Q118 36 206 28 L202 96 Q118 104 34 96 Z" fill="#fcfbf7" stroke="#c7c2b4" stroke-width="1.8"/>
+          <text x="118" y="57" text-anchor="middle" fill="#171d18" font-family="'Gungsuh','Batang',serif" font-weight="700" font-size="13.5">고양이 일동이</text>
+          <text x="118" y="79" text-anchor="middle" fill="#171d18" font-family="'Gungsuh','Batang',serif" font-weight="700" font-size="13.5">지구정복을 할겁니다.</text>
+          <g class="cat-group-item" transform="translate(0, 7)">
+            <path d="M174 182 Q194 178 190 162 Q187 154 176 160" fill="none" stroke="#d97b24" stroke-width="7.5" stroke-linecap="round"/>
+            <rect x="86" y="148" width="90" height="48" rx="24" fill="url(#cheeseLoaf)"/>
+            <path d="M132 150 Q137 160 133 168" stroke="#b85a0e" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.72"/>
+            <path d="M148 151 Q153 160 149 168" stroke="#b85a0e" stroke-width="3.6" stroke-linecap="round" fill="none" opacity="0.7"/>
+            <ellipse cx="107" cy="193" rx="11" ry="6.2" fill="url(#bellyCream)" stroke="#e2d1b3" stroke-width="1.2"/>
+            <ellipse cx="137" cy="193" rx="11" ry="6.2" fill="url(#bellyCream)" stroke="#e2d1b3" stroke-width="1.2"/>
+            <path d="M103 190 L103 194.5 M111 190 L111 194.5 M133 190 L133 194.5 M141 190 L141 194.5" stroke="#d4be98" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M96 144 L92 118 L114 133 Z" fill="url(#cheeseHead)"/>
+            <path d="M132 133 L152 118 L148 144 Z" fill="url(#cheeseHead)"/>
+            <ellipse cx="122" cy="153" rx="28" ry="24" fill="url(#cheeseHead)"/>
+            <ellipse cx="122" cy="160" rx="14" ry="10" fill="url(#bellyCream)"/>
+            <circle cx="112" cy="150" r="3.4" fill="#1d1814"/>
+            <circle cx="132" cy="150" r="3.4" fill="#1d1814"/>
+            <circle cx="110.8" cy="148.6" r="1.2" fill="#fff"/>
+            <circle cx="130.8" cy="148.6" r="1.2" fill="#fff"/>
+            <polygon points="122,156 118.5,153 125.5,153" fill="#e57890"/>
+            <ellipse class="blush-cheek" cx="103" cy="158" rx="6" ry="3.4" fill="#ff5ca8"/>
+            <ellipse class="blush-cheek" cx="141" cy="158" rx="6" ry="3.4" fill="#ff5ca8"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <footer>
+    지구 농업 연구부 · 공식 관리 자료<br>
+    <button id="adminBtn" class="small" style="margin-top:8px">관리자 설정</button>
+    <div id="syncStatus" style="margin-top:6px">● 초기화 중...</div>
+  </footer>
+</main>
+
+<!-- 축하 오버레이 -->
+<div id="celebrateOverlay"></div>
+<div id="congratsText">축하합니다.</div>
+<div id="toast"></div>
+
+<!-- 관리자 PIN 모달 -->
+<div id="modal" class="modal hidden">
+  <div class="modalbox">
+    <div class="label">관리자 전용 / 편집 권한</div>
+    <h2 class="gungsuh" style="margin:8px 0">기록실 접근</h2>
+    <p id="modalDesc" style="font-size:12px;color:#b2bfa9;margin:0 0 12px">비밀번호를 입력하세요.</p>
+    <input id="pinInput" type="password" placeholder="PIN (4자리 이상)">
+    <p id="pinError" style="font-size:11px;color:#ff83ce;min-height:16px;margin:8px 0"></p>
+    <div class="row" style="justify-content:flex-end;gap:8px">
+      <button id="pinCancel" class="small" type="button">닫기</button>
+      <button id="pinLock" class="small hidden" type="button">잠금(열람 전환)</button>
+      <button id="pinOk" class="btn-main" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 이미지 확대 모달 -->
+<div id="imgModal" class="modal hidden">
+  <div class="modalbox" style="width:min(100%,460px);padding:12px">
+    <img id="imgModalSrc" alt="관찰 일지 확대" style="width:100%;display:block;border-radius:3px">
+    <div class="row" style="justify-content:flex-end;margin-top:8px">
+      <button id="imgModalClose" class="btn-main" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+
+const LOCAL_KEY = "bean_earth_project_v2";
+const PIN_KEY = "bean_earth_pin_v2";
+
+let tasks = [];
+let archive = [];
+let savedPin = "";
+let isAdmin = false;
+let latestImage = "";
+let archivePage = 0;
+let searchQuery = "";
+let cloudDocRef = null;
+let currentUser = null;
+let toastTimer = null;
+let useCloud = false;
+
+function showToast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+/* 로컬 폴백 로드/저장 */
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      tasks = Array.isArray(data.tasks) ? data.tasks : [];
+      archive = Array.isArray(data.archive) ? data.archive : [];
+    }
+    savedPin = localStorage.getItem(PIN_KEY) || "";
+  } catch (e) {
+    console.warn("localStorage unavailable:", e);
+  }
+}
+
+function saveLocal(nextPin = savedPin) {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ tasks, archive }));
+    if (nextPin) localStorage.setItem(PIN_KEY, nextPin);
+  } catch (e) {
+    console.warn("localStorage save failed:", e);
+  }
+}
+
+/* Firebase 실시간 동기화 초기화 (실패 시 로컬로 안전 폴백) */
+async function initStorage() {
+  const statusEl = $("#syncStatus");
+  loadLocal();
+  render();
+
+  const hasConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+  if (!hasConfig) {
+    statusEl.textContent = "● 로컬 저장 모드 (실시간 클라우드 미연결)";
+    return;
+  }
+
+  try {
+    const [{ initializeApp }, { getAuth, signInAnonymously, signInWithCustomToken }, { getFirestore, doc, setDoc, onSnapshot }] =
+      await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+      ]);
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+    const firebaseConfig = JSON.parse(__firebase_config);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token);
+    } else {
+      await signInAnonymously(auth);
+    }
+
+    currentUser = auth.currentUser;
+    if (!currentUser) {
+      statusEl.textContent = "● 로컬 저장 모드 (인증 실패)";
+      return;
+    }
+
+    cloudDocRef = doc(db, "artifacts", appId, "public", "data", "bean_earth_project", "state");
+    window.__beanSetDoc = setDoc;
+    useCloud = true;
+
+    onSnapshot(
+      cloudDocRef,
+      (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          tasks = Array.isArray(data.tasks) ? data.tasks : [];
+          archive = Array.isArray(data.archive) ? data.archive : [];
+          saveLocal();
+        }
+        statusEl.textContent = isAdmin
+          ? "● 실시간 동기화 연결됨 (관리자 편집 모드)"
+          : "● 실시간 동기화 연결됨 (열람 전용)";
+        render();
+      },
+      (err) => {
+        console.error("Firestore read error:", err);
+        statusEl.textContent = "● 동기화 오류 (로컬 모드 유지)";
+      }
+    );
+  } catch (e) {
+    console.error("Firebase init error:", e);
+    statusEl.textContent = "● 로컬 저장 모드";
+  }
+}
+
+async function persistData() {
+  saveLocal();
+  if (!useCloud || !cloudDocRef || !currentUser || !window.__beanSetDoc) {
+    $("#syncStatus").textContent = "● 자동 저장 완료 (로컬)";
+    return;
+  }
+  const statusEl = $("#syncStatus");
+  statusEl.textContent = "● 클라우드 저장 중...";
+  try {
+    await window.__beanSetDoc(cloudDocRef, {
+      tasks,
+      archive,
+      updatedAt: Date.now()
+    });
+    statusEl.textContent = "● 실시간 저장 완료 (모든 방문자 동기화됨)";
+  } catch (e) {
+    console.error("Firestore write error:", e);
+    statusEl.textContent = "● 로컬 저장됨 (클라우드 실패)";
+    showToast("클라우드 저장에 실패했습니다. 로컬에는 저장되었습니다.");
+  }
+}
+
+/* 3D 스타일 식물 렌더링 (메인 + 미니 프리뷰 공용) */
+function drawPlantInto(stemEl, leavesEl, podsEl, done) {
+  stemEl.style.height = (85 + done * 42) + "px";
+  leavesEl.innerHTML = "";
+  podsEl.innerHTML = "";
+  const leafCount = Math.min(2 + done * 2, 18);
+  for (let i = 0; i < leafCount; i++) {
+    const x = document.createElement("div");
+    x.className = "leaf";
+    x.style.bottom = (24 + i * 17) + "px";
+    x.style.left = i % 2 === 0 ? "-28px" : "8px";
+    x.style.transform = i % 2 === 0 ? "rotate(35deg)" : "scaleX(-1) rotate(35deg)";
+    leavesEl.append(x);
+  }
+  const podCount = Math.min(done, 12);
+  for (let i = 0; i < podCount; i++) {
+    const p = document.createElement("div");
+    p.className = "pod";
+    p.style.bottom = (40 + Math.floor(i / 2) * 66) + "px";
+    p.style.left = i % 2 === 0 ? "-5px" : "45px";
+    p.style.transform = i % 2 === 0 ? "rotate(-35deg)" : "rotate(35deg)";
+    podsEl.append(p);
+  }
+}
+
+/* 체크 완료 연출: 빛 입자가 행성으로 흡수 */
+function triggerEnergyToPlanet(originEl) {
+  const planet = $("#heroPlanet");
+  if (!planet || !originEl) return;
+  const start = originEl.getBoundingClientRect();
+  const target = planet.getBoundingClientRect();
+  const sx = start.left + start.width / 2;
+  const sy = start.top + start.height / 2;
+  const tx = target.left + target.width / 2;
+  const ty = target.top + target.height / 2;
+
+  for (let i = 0; i < 16; i++) {
+    const orb = document.createElement("div");
+    orb.className = "energy-orb";
+    orb.style.left = sx + "px";
+    orb.style.top = sy + "px";
+    document.body.append(orb);
+
+    const cx = (sx + tx) / 2 + (Math.random() - 0.5) * 260;
+    const cy = Math.min(sy, ty) - Math.random() * 140;
+    const duration = 680 + Math.random() * 340;
+    const t0 = performance.now();
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const inv = 1 - p;
+      const x = inv * inv * sx + 2 * inv * p * cx + p * p * tx;
+      const y = inv * inv * sy + 2 * inv * p * cy + p * p * ty;
+      orb.style.left = x + "px";
+      orb.style.top = y + "px";
+      orb.style.opacity = String(1 - p * 0.25);
+      orb.style.transform = `scale(${1 + Math.sin(p * Math.PI) * 0.6})`;
+      if (p < 1) {
+        requestAnimationFrame(step);
+      } else {
+        orb.remove();
+        if (i === 0) {
+          planet.classList.remove("absorb-flash");
+          void planet.offsetWidth;
+          planet.classList.add("absorb-flash");
+        }
+      }
+    }
+    requestAnimationFrame(step);
+  }
+}
+
+/* 체크 완료 연출: 외계인 22명 축하 + '축하합니다.' (1.8초) */
+function triggerAlienCelebration() {
+  const overlay = $("#celebrateOverlay");
+  overlay.innerHTML = "";
+  for (let i = 0; i < 22; i++) {
+    const a = document.createElement("div");
+    a.className = "pop-alien";
+    a.style.left = (Math.random() * 90 + 3) + "vw";
+    a.style.top = (Math.random() * 82 + 6) + "vh";
+    a.style.animationDelay = (Math.random() * 0.28) + "s";
+    a.innerHTML = `<svg viewBox="0 0 60 80" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="30" cy="30" rx="22" ry="27" fill="#9eb092" stroke="#2c3d2d" stroke-width="2"/>
+      <ellipse cx="20" cy="29" rx="7" ry="10" transform="rotate(-15 20 29)" fill="#0d1512"/>
+      <ellipse cx="40" cy="29" rx="7" ry="10" transform="rotate(15 40 29)" fill="#0d1512"/>
+      <ellipse cx="12" cy="40" rx="5" ry="3" fill="#ff5ca8" opacity="0.85"/>
+      <ellipse cx="48" cy="40" rx="5" ry="3" fill="#ff5ca8" opacity="0.85"/>
+      <path d="M22 54 L38 54 L44 78 L16 78 Z" fill="#6b8064"/>
+    </svg>`;
+    overlay.append(a);
+  }
+  const txt = $("#congratsText");
+  txt.classList.remove("show");
+  void txt.offsetWidth;
+  txt.classList.add("show");
+  setTimeout(() => {
+    overlay.innerHTML = "";
+    txt.classList.remove("show");
+  }, 1800);
+}
+
+/* 화면 렌더링 */
+function render() {
+  const done = tasks.filter((t) => t.done).length;
+  const total = tasks.length;
+  const h = (done * 0.1).toFixed(1);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const stage =
+    done === 0 ? "발아 전" :
+    done < 3 ? "초기 발아" :
+    done < 8 ? "줄기 성장" :
+    done < 16 ? "성체 진행 중" : "고도 생장 개체";
+
+  const badge = $("#modeBadge");
+  badge.textContent = isAdmin ? "관리자 편집 모드" : "열람 전용";
+  badge.className = "mode-badge" + (isAdmin ? " admin" : "");
+  $("#addtoggle").style.display = isAdmin ? "inline-block" : "none";
+  if (!isAdmin) $("#addform").classList.add("hidden");
+
+  $("#gardenheight").textContent = h + "m";
+  $("#taskcount").textContent = done + " / " + total;
+
+  $("#wsDate").textContent = new Date().toLocaleDateString("ko-KR");
+  $("#wsStage").textContent = stage;
+  $("#wsHeight").textContent = h + "m";
+  $("#wsDone").textContent = `${done} / ${total}`;
+  $("#wsPct").textContent = `${pct}%`;
+
+  const comment =
+    done === 0
+      ? "아직 별다른 반응 없음. 인간들의 정복 의지가 다소 미약함."
+      : done < 3
+        ? "미세한 생체 반응 포착. 일단 살아는 있음. 계속 감시할 것."
+        : done < 8
+          ? "줄기가 꽤 뻔뻔하게 올라오는 중. 지구 토양이 생각보다 쓸 만함."
+          : "고도 생장 단계 진입. 외계인 일동이 흥미를 보이기 시작함.";
+  $("#wsNotes").innerHTML =
+    `· 현재 완료 과업 ${done}건 달성 (진행률 ${pct}%).<br>` +
+    `· ${comment}<br>` +
+    `· 담당자 박이빈(위장명) : 계속 기록 유지 바람.`;
+
+  const q = searchQuery.trim().toLowerCase();
+  const visible = tasks
+    .map((t, idx) => ({ t, idx }))
+    .filter(({ t }) => !q || String(t.name).toLowerCase().includes(q));
+
+  const listEl = $("#tasks");
+  listEl.innerHTML = "";
+  $("#empty").style.display = visible.length ? "none" : "block";
+  $("#empty").textContent = total === 0 ? "기록된 활동 없음." : "검색 결과 없음.";
+
+  visible.forEach(({ t, idx }) => {
+    const row = document.createElement("div");
+    row.className = "task" + (t.done ? " done" : "");
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "check" + (isAdmin ? "" : " readonly");
+    btn.textContent = t.done ? "✓" : "";
+    btn.onclick = () => {
+      if (!isAdmin) {
+        showToast("열람 전용 모드입니다. 하단 '관리자 설정'에서 편집 권한을 열어주세요.");
+        return;
+      }
+      const nextDone = !tasks[idx].done;
+      tasks[idx].done = nextDone;
+      if (nextDone) {
+        triggerEnergyToPlanet(btn);
+        triggerAlienCelebration();
+      }
+      render();
+      persistData();
+    };
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "taskname";
+    nameSpan.style.flex = "1";
+    nameSpan.textContent = t.name;
+
+    row.append(btn, nameSpan);
+
+    if (isAdmin) {
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "small";
+      del.textContent = "삭제";
+      del.onclick = () => {
+        tasks.splice(idx, 1);
+        render();
+        persistData();
+      };
+      row.append(del);
+    }
+    listEl.append(row);
+  });
+
+  drawPlantInto($("#stem"), $("#leaves"), $("#pods"), done);
+  drawPlantInto($("#miniStem"), $("#miniLeaves"), $("#miniPods"), done);
+  renderArchive();
+}
+
+function renderArchive() {
+  const perPage = 9;
+  const pages = Math.max(1, Math.ceil(archive.length / perPage));
+  archivePage = Math.min(archivePage, pages - 1);
+
+  const grid = $("#archive");
+  grid.innerHTML = "";
+  $("#noarchive").style.display = archive.length ? "none" : "block";
+
+  const slice = archive.slice(archivePage * perPage, archivePage * perPage + perPage);
+  slice.forEach((item, offset) => {
+    const realIdx = archivePage * perPage + offset;
+    const card = document.createElement("div");
+    card.className = "archive-card";
+
+    const img = document.createElement("img");
+    img.src = item.image;
+    img.alt = "관찰 일지 " + item.date;
+    img.onclick = () => {
+      $("#imgModalSrc").src = item.image;
+      $("#imgModal").classList.remove("hidden");
+    };
+
+    const dateEl = document.createElement("div");
+    dateEl.className = "label";
+    dateEl.style.marginTop = "8px";
+    dateEl.textContent = item.date;
+
+    const infoEl = document.createElement("div");
+    infoEl.style.fontSize = "11px";
+    infoEl.style.marginTop = "4px";
+    infoEl.textContent = `${item.height}m · ${item.done}개 달성`;
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+    actions.style.marginTop = "6px";
+
+    const dlBtn = document.createElement("button");
+    dlBtn.type = "button";
+    dlBtn.className = "small";
+    dlBtn.textContent = "저장 ↓";
+    dlBtn.onclick = () => downloadDataUrl(item.image, `콩-관찰일지-${item.date}.png`);
+    actions.append(dlBtn);
+
+    if (isAdmin) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "small";
+      delBtn.style.color = "#ff85c7";
+      delBtn.textContent = "삭제";
+      delBtn.onclick = () => {
+        archive.splice(realIdx, 1);
+        renderArchive();
+        persistData();
+      };
+      actions.append(delBtn);
+    }
+
+    card.append(img, dateEl, infoEl, actions);
+    grid.append(card);
+  });
+
+  $("#pageinfo").textContent = `${archivePage + 1} / ${pages}`;
+  $("#prevpage").disabled = archivePage === 0;
+  $("#nextpage").disabled = archivePage >= pages - 1;
+}
+
+/* 안전한 Blob 기반 PNG 다운로드 */
+function downloadDataUrl(url, filename) {
+  if (!url) return;
+  try {
+    let href = url;
+    let shouldRevoke = false;
+    if (url.startsWith("data:")) {
+      const parts = url.split(",");
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : "image/png";
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], { type: mime });
+      href = URL.createObjectURL(blob);
+      shouldRevoke = true;
+    }
+    const a = document.createElement("a");
+    a.href = href;
+    a.download = filename;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (shouldRevoke) setTimeout(() => URL.revokeObjectURL(href), 1500);
+    showToast("사진 저장을 시작했습니다.");
+  } catch (e) {
+    console.error("Download failed:", e);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+  }
+}
+
+/* 흰 종이(#f7f6f0) 관찰 일지 PNG 발행 */
+function generateReportImage() {
+  const done = tasks.filter((t) => t.done).length;
+  const h = (done * 0.1).toFixed(1);
+  const date = new Date().toLocaleDateString("ko-KR");
+  const c = document.createElement("canvas");
+  c.width = 900;
+  c.height = 1200;
+  const x = c.getContext("2d");
+
+  x.fillStyle = "#f7f6f0";
+  x.fillRect(0, 0, 900, 1200);
+  x.strokeStyle = "#8a8f84";
+  x.lineWidth = 2;
+  x.strokeRect(32, 32, 836, 1136);
+  x.strokeRect(44, 44, 812, 1112);
+
+  x.fillStyle = "#2b352c";
+  x.font = 'bold 20px "Gulim", sans-serif';
+  x.fillText("지구 농업 연구부 제 1 재배소", 68, 92);
+  x.fillStyle = "#d9369b";
+  x.fillText("공식 관리 문서 / 제 007호", 595, 92);
+
+  x.strokeStyle = "#7a8076";
+  x.beginPath();
+  x.moveTo(68, 118);
+  x.lineTo(832, 118);
+  x.stroke();
+
+  x.fillStyle = "#181d18";
+  x.font = 'bold 46px "Gungsuh", "Batang", serif';
+  x.fillText("식물 관찰 일지", 68, 188);
+
+  x.fillStyle = "#2e352f";
+  x.font = '20px "Gulim", sans-serif';
+  x.fillText("담당자 : 박이빈 (위장명)", 68, 234);
+  x.fillText("식물 이름 : 콩 (BEAN-001)", 68, 268);
+  x.fillText("관찰 일자 : " + date, 68, 302);
+
+  x.fillStyle = "#16241b";
+  x.fillRect(68, 336, 764, 390);
+  const cx = 450, ground = 684, sh = 90 + Math.min(done, 12) * 28, top = ground - sh;
+  x.fillStyle = "#4b583b";
+  x.fillRect(68, ground, 764, 42);
+  x.fillStyle = "#7ea657";
+  x.fillRect(cx - 7, top, 14, sh);
+  x.fillStyle = "#b0cf7c";
+  x.beginPath();
+  x.ellipse(cx, top - 22, 34, 44, -0.25, 0, Math.PI * 2);
+  x.fill();
+  const lCount = Math.min(2 + done * 2, 12);
+  for (let i = 0; i < lCount; i++) {
+    const y = ground - 52 - i * (sh / Math.max(2, lCount));
+    x.save();
+    x.translate(cx, y);
+    x.rotate(i % 2 === 0 ? -0.55 : 0.55);
+    x.fillStyle = i % 2 === 0 ? "#9ec16b" : "#6b9352";
+    x.beginPath();
+    x.ellipse(i % 2 === 0 ? -38 : 38, 0, 44, 18, 0, 0, Math.PI * 2);
+    x.fill();
+    x.restore();
+  }
+
+  x.fillStyle = "#222922";
+  x.font = 'bold 26px "Gungsuh", "Batang", serif';
+  x.fillText("현재 개체 상태", 68, 786);
+  x.fillStyle = "#d9369b";
+  x.font = 'bold 54px "Gulim", monospace';
+  x.fillText(h + "m", 68, 854);
+  x.fillStyle = "#353d35";
+  x.font = '20px "Gulim", sans-serif';
+  x.fillText(`완료된 정복 과업 : ${done}건`, 68, 898);
+
+  x.strokeStyle = "#8a8f84";
+  x.beginPath();
+  x.moveTo(68, 928);
+  x.lineTo(832, 928);
+  x.stroke();
+
+  x.fillStyle = "#181d18";
+  x.font = 'bold 24px "Gungsuh", "Batang", serif';
+  x.fillText("완료 활동 기록", 68, 974);
+  x.font = '18px "Gulim", sans-serif';
+  let y = 1014;
+  tasks.filter((t) => t.done).slice(0, 5).forEach((t) => {
+    x.fillStyle = "#d9369b";
+    x.fillText("✓", 72, y);
+    x.fillStyle = "#252b25";
+    x.fillText(String(t.name).slice(0, 38), 102, y);
+    y += 28;
+  });
+
+  x.fillStyle = "#6b7369";
+  x.font = '15px "Gulim", sans-serif';
+  x.fillText("지구 농업 연구부 · 공식 관리 자료", 68, 1134);
+  return c.toDataURL("image/png");
+}
+
+/* 이벤트 바인딩 */
+$("#searchtask").addEventListener("input", (e) => {
+  searchQuery = e.target.value;
+  render();
+});
+
+$("#addtoggle").onclick = () => {
+  if (!isAdmin) return;
+  $("#addform").classList.toggle("hidden");
+  $("#newtask").focus();
+};
+
+$("#addform").onsubmit = (e) => {
+  e.preventDefault();
+  if (!isAdmin) return;
+  const val = $("#newtask").value.trim();
+  if (!val) return;
+  tasks.push({ name: val, done: false });
+  $("#newtask").value = "";
+  render();
+  persistData();
+};
+
+$("#capture").onclick = () => {
+  const image = generateReportImage();
+  const done = tasks.filter((t) => t.done).length;
+  const date = new Date().toLocaleDateString("ko-KR");
+  archive.unshift({ image, date, height: (done * 0.1).toFixed(1), done });
+  archivePage = 0;
+  latestImage = image;
+  $("#latestimg").src = image;
+  $("#latest").classList.remove("hidden");
+  $("#latest").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  renderArchive();
+  downloadDataUrl(image, `콩-관찰일지-${date}.png`);
+  if (isAdmin) {
+    persistData();
+  } else {
+    saveLocal();
+  }
+};
+
+/* 이미지 확대 모달 닫기 */
+$("#imgModalClose").onclick = () => $("#imgModal").classList.add("hidden");
+$("#imgModal").onclick = (e) => { if (e.target === $("#imgModal")) $("#imgModal").classList.add("hidden"); };
+
+/* 상단 외계인 3명 클릭 -> 볼터치 + 떨림 */
+document.querySelectorAll(".alien").forEach((a) => {
+  a.addEventListener("click", () => {
+    a.classList.remove("blush");
+    void a.offsetWidth;
+    a.classList.add("blush");
+    setTimeout(() => a.classList.remove("blush"), 1100);
+  });
+});
+
+/* UFO 2대 클릭 -> 제목 앞으로 튀어나오되 외계인 뒤에서 3D 치즈고양이/남성 인간 납치 */
+const ufoTimers = new WeakMap();
+document.querySelectorAll(".ufo").forEach((ufo) => {
+  const trigger = () => {
+    if (ufoTimers.has(ufo)) clearTimeout(ufoTimers.get(ufo));
+    ufo.classList.remove("abducting");
+    void ufo.offsetWidth;
+    ufo.classList.add("abducting");
+    const t = setTimeout(() => ufo.classList.remove("abducting"), 2200);
+    ufoTimers.set(ufo, t);
+  };
+  ufo.addEventListener("click", trigger);
+  ufo.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trigger(); }
+  });
+});
+
+/* 하단 응원단 개별 클릭 -> 볼터치 + 움직임 */
+function bindCheer(el, cls, ms) {
+  if (!el) return;
+  let timer = null;
+  el.addEventListener("click", () => {
+    if (timer) clearTimeout(timer);
+    el.classList.remove(cls, "is-blushing");
+    void el.offsetWidth;
+    el.classList.add(cls, "is-blushing");
+    timer = setTimeout(() => el.classList.remove(cls, "is-blushing"), ms);
+  });
+}
+bindCheer($("#cheerBtn"), "waving", 1750);
+bindCheer($("#trexBtn"), "cheering", 1550);
+bindCheer($("#catsBtn"), "cheering", 1500);
+
+/* 관리자 PIN 모달 전환 */
+function openAdminModal() {
+  const modal = $("#modal");
+  const desc = $("#modalDesc");
+  const err = $("#pinError");
+  const input = $("#pinInput");
+  const lockBtn = $("#pinLock");
+
+  err.textContent = "";
+  input.value = "";
+  lockBtn.classList.toggle("hidden", !isAdmin);
+
+  if (isAdmin) {
+    desc.textContent = "현재 관리자 편집 모드가 켜져 있습니다. 비밀번호를 다시 확인하거나 열람 모드로 전환할 수 있습니다.";
+  } else if (savedPin) {
+    desc.textContent = "관리자 비밀번호(PIN)를 입력하면 편집 모드로 전환됩니다.";
+  } else {
+    desc.textContent = "처음 설정입니다. 사용할 관리자 비밀번호(PIN, 4자리 이상)를 입력하세요.";
+  }
+
+  modal.classList.remove("hidden");
+  setTimeout(() => input.focus(), 20);
+}
+
+function closeAdminModal() {
+  $("#modal").classList.add("hidden");
+  $("#pinError").textContent = "";
+}
+
+$("#adminBtn").onclick = openAdminModal;
+$("#modeBadge").style.cursor = "pointer";
+$("#modeBadge").onclick = openAdminModal;
+$("#pinCancel").onclick = closeAdminModal;
+$("#modal").onclick = (e) => {
+  if (e.target === $("#modal")) closeAdminModal();
+};
+
+$("#pinLock").onclick = () => {
+  isAdmin = false;
+  closeAdminModal();
+  render();
+  showToast("열람 전용 모드로 전환되었습니다.");
+};
+
+async function submitPin() {
+  const val = $("#pinInput").value.trim();
+  const err = $("#pinError");
+  if (val.length < 4) {
+    err.textContent = "4자리 이상 입력해 주세요.";
+    return;
+  }
+
+  if (!savedPin) {
+    savedPin = val;
+    isAdmin = true;
+    closeAdminModal();
+    render();
+    await persistData(savedPin);
+    showToast("관리자 PIN이 설정되고 편집 모드로 전환되었습니다.");
+    return;
+  }
+
+  if (val !== savedPin) {
+    err.textContent = "비밀번호가 일치하지 않습니다.";
+    return;
+  }
+
+  isAdmin = true;
+  closeAdminModal();
+  render();
+  showToast("관리자 편집 모드로 전환되었습니다.");
+}
+
+$("#pinOk").onclick = submitPin;
+$("#pinInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    submitPin();
+  }
+});
+
+/* 초기 실행 */
+initStorage();
+</script>
+</body>
+</html>
